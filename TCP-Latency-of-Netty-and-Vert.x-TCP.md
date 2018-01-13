@@ -12,10 +12,11 @@ http://www.coralblocks.com/index.php/coralreactor-vs-netty-performance-compariso
 4. net message #1 -> #2 ->#3, until reach the expected total message number(e.g. 1000,000)
 5. calculate average latency
 
+note: it is via loopback, since server and cient are on same laptop.
 note: warmup is not executed for the vertx test(I did not get time on it, yet)
 note: the source code for netty is copied directly from http://www.coralblocks.com/index.php/coralreactor-vs-netty-performance-comparison/, with minor changes because 1) it cannot work because of netty interface on HandlerAdapter 2) no sourcecode for the benchmark and systemutil .
 
-test  env:
+test hardware env:
 * win 7 64bit
 * java 1.8.0_111 64bit
 * cpu: intel i7 6600 2.60 GHZ
