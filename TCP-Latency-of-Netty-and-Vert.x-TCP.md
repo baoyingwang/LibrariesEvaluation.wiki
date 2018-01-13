@@ -30,6 +30,10 @@ vert.x-eventloop-thread-0: downBenchresults=avg latency(us):26.02039289 speed(pe
 vert.x-eventloop-thread-0: e2eBenchresults=avg latency(us):51.81635955 speed(perf second): 19283.06 took:51.859 seconds total:1000000 
 
 ## netty - fixed size(1024)
+results=avg latency(us):17.99206678 speed(perf second): 34136.68 took:29.294 seconds total:1000000 
+it includes a warmup(provided by default from corereactor test source code).
 
+## netty - delimitor
 
+not get time to do that.
 
