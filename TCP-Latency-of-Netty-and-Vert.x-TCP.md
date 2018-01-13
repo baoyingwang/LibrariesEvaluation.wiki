@@ -15,6 +15,11 @@ http://www.coralblocks.com/index.php/coralreactor-vs-netty-performance-compariso
 note: warmup is not executed for the vertx test(I did not get time on it, yet)
 note: the source code for netty is copied directly from http://www.coralblocks.com/index.php/coralreactor-vs-netty-performance-comparison/, with minor changes because 1) it cannot work because of netty interface on HandlerAdapter 2) no sourcecode for the benchmark and systemutil .
 
+test  env:
+win 7 64bit
+java 1.8.0_111 64bit
+cpu: intel i7 6600 2.60 GHZ
+
 # test result
 
 ## vertx.tcp - fixed message size(1024)
