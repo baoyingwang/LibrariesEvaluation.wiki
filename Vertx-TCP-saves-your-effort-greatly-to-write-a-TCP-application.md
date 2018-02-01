@@ -6,7 +6,8 @@ I still have to highlight something, which will help you setup it quickly.
 
 # setup the RecordParser, to split each incoming message.
 The official doc has mentioned, but does not give clearly link - http://vertx.io/docs/vertx-core/java/#_record_parser
-e.g.
+
+Here is an example of server with RecordParser. Similar code for client.
 ```
         NetServerOptions options = new NetServerOptions().setTcpNoDelay(true);
         NetServer server = _vertx.createNetServer(options);
@@ -35,6 +36,8 @@ e.g.
             }
         });
 ```
-copied from https://github.com/baoyingwang/OrderBook/blob/master/src/main/java/baoying/orderbook/app/MatchingEngineVertxWrapper.java
+Server code is copied from https://github.com/baoyingwang/OrderBook/blob/master/src/main/java/baoying/orderbook/app/MatchingEngineVertxWrapper.java
+For client code - see https://github.com/baoyingwang/OrderBook/blob/master/src/main/java/baoying/orderbook/testtool/vertx/VertxClientRoundBatch.java
+
 
 
