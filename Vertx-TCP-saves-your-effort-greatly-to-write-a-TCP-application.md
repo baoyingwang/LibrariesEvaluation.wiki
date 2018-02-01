@@ -1,3 +1,5 @@
+# TODO error handling - what will happen while disconnection; how to re-connect as client.
+
 # Introduction
 
 Here is the detail of how to write - http://vertx.io/docs/vertx-core/java/#_writing_tcp_servers_and_clients
