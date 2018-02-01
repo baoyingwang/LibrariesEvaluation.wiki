@@ -1,0 +1,38 @@
+# Introduction
+
+Here is the detail of how to write - http://vertx.io/docs/vertx-core/java/#_writing_tcp_servers_and_clients
+
+I still have to highlight something, which will help you setup it quickly.
+
+# you have to setup the RecordParser, to split each incoming message.
+The official doc has mentioned, but does not give clearly link - http://vertx.io/docs/vertx-core/java/#_record_parser
+e.g.
+```
+        NetServerOptions options = new NetServerOptions().setTcpNoDelay(true);
+        NetServer server = _vertx.createNetServer(options);
+        server.connectHandler(socket -> {
+            //http://vertx.io/docs/vertx-core/java/#_record_parser
+            final RecordParser parser = RecordParser.newDelimited(vertxTCPDelimiter, buffer -> {
+                handleMessage(buffer, socket);
+            });
+
+            socket.handler(buffer -> {
+                parser.handle(buffer);
+
+            });
+
+            socket.closeHandler(v -> {
+                String clientCompID = _liveClientCompIDs.inverse().remove(socket);
+                log.info("The socket has been closed for:{}", clientCompID);
+            });
+        });
+
+        server.listen(_vertx_tcp_port, "localhost", res -> {
+            if (res.succeeded()) {
+                log.info("Vertx TCP Server is now listening on :{}", _vertx_tcp_port);
+            } else {
+                log.error("Failed to bind:{}!",_vertx_tcp_port);
+            }
+        });
+```
+
