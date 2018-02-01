@@ -4,7 +4,7 @@ Here is the detail of how to write - http://vertx.io/docs/vertx-core/java/#_writ
 
 I still have to highlight something, which will help you setup it quickly.
 
-# you have to setup the RecordParser, to split each incoming message.
+# setup the RecordParser, to split each incoming message.
 The official doc has mentioned, but does not give clearly link - http://vertx.io/docs/vertx-core/java/#_record_parser
 e.g.
 ```
