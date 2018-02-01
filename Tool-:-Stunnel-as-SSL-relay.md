@@ -60,8 +60,10 @@ note: verifyPeer - means you have put the peer certificate(NOT the CA) to the CA
 
 # Reference
 ## 1. Stunnel Howto
-http://www.stunnel.org/howto.html
-This is a very useful link on it
+http://www.stunnel.org/howto.html  - looks like this link does not anymore(Feb 1, 2018)
+
+Source code: https://github.com/mtrojnar/stunnel
+
 
 ## 2. CN - stunnel-verify-config
 http://xixitalk.github.io/blog/2016/10/18/stunnel-verify-config/
