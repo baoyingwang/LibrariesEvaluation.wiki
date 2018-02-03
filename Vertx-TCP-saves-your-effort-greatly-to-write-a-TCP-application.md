@@ -63,4 +63,7 @@ Copied from http://vertx.io/docs/vertx-core/java/#_configuring_connection_attemp
 ## TODO other error handlings
 The socket support exceptionHandler
 More effort is required to confirm when/why use it.
+see : http://vertx.io/docs/vertx-core/java/#_readstream
+see : http://vertx.io/docs/vertx-core/java/#_writestream
+Anyway, it is always good idea to log warn at least, on exceptionHandler!!!
 
