@@ -1,4 +1,3 @@
-# TODO error handling - what will happen while disconnection; how to re-connect as client.
 
 # Introduction
 
@@ -41,5 +40,27 @@ Here is an example of server with RecordParser. Similar code for client.
 Server code is copied from https://github.com/baoyingwang/OrderBook/blob/master/src/main/java/baoying/orderbook/app/MatchingEngineVertxWrapper.java
 For client code - see https://github.com/baoyingwang/OrderBook/blob/master/src/main/java/baoying/orderbook/testtool/vertx/VertxClientRoundBatch.java
 
+# Error Handling
 
+## Re-connection
+
+For now(vertx 3.5 / Feb, 2018), it only supports reconnect attempts for the initial connection.
+If you hope to reconnect after that, you have to introduce your own logic. You can do that to write some code on the closeHandler(there is a such handler in above sample)
+```
+A client can be configured to automatically retry connecting to the server in the event that it cannot connect. This is configured with setReconnectInterval and setReconnectAttempts.
+
+NOTE
+Currently Vert.x will not attempt to reconnect if a connection fails, reconnect attempts and interval only apply to creating initial connections.
+NetClientOptions options = new NetClientOptions().
+  setReconnectAttempts(10).
+  setReconnectInterval(500);
+
+NetClient client = vertx.createNetClient(options);
+By default, multiple connection attempts are disabled.
+```
+Copied from http://vertx.io/docs/vertx-core/java/#_configuring_connection_attempts
+
+## TODO other error handlings
+The socket support exceptionHandler
+More effort is required to confirm when/why use it.
 
