@@ -25,7 +25,7 @@ public static void main (String[] args) throws java.lang.Exception
 }
 ```
 
-测试输出，为什么是两个不同的线程呢(thread-0, thread-1)？ vertx文档中不是说单线程模型么？是的文档中是说了multi reactor, 但是文档中也说了，vertx会保证handler被同一eventloop调用的呀。文档中相关描述并不准确，可能对相关开发造成困扰或者bug。
+测试输出，为什么是两个不同的线程呢(thread-0, thread-1)？ vertx文档中不是说单线程模型么？是的文档中是说了multi reactor, 但是文档中也说了，vertx会保证handler被同一eventloop调用的呀。文档中相关描述并不准确（"Even though a Vertx instance maintains multiple event loops, any particular handler will never be executed concurrently, and in most cases (with the exception of worker verticles) will always be called using the exact same event loop."），可能对相关开发造成困扰，甚至引入bug。线程相关的bug是很难调查与重现的，所以尽量从源头上避免
 ```
 thread:Thread[vert.x-eventloop-thread-0,5,main]
 thread:Thread[vert.x-eventloop-thread-1,5,main]
