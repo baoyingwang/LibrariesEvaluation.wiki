@@ -25,15 +25,15 @@ public static void main (String[] args) throws java.lang.Exception
 }
 ```
 
-测试输出
+测试输出，为什么是两个不同的线程呢(thread-0, thread-1)？ vertx文档中不是说单线程模型么？是的文档中是说了multi reactor, 但是文档中也说了，vertx会保证handler被同一eventloop调用的呀。文档中相关描述并不准确，可能对相关开发造成困扰或者bug。
 ```
 thread:Thread[vert.x-eventloop-thread-0,5,main]
 thread:Thread[vert.x-eventloop-thread-1,5,main]
 ```
 
 解释：
-1. 一般在我们的代码中(可能)很少使用runOnContext，但是理解了它对于我们深入理解vertx线程模型非常有帮助
-2. 上面的代码中，我们看到两个方法在不同的另个eventloop中调用。原因就是两者分别属于不同的两个context. 在runOnContext的时候，vertx会检查当前线程是否为eventloop线程(这里不是，而是main线程)；如果是，则重用eventloop线程和相关的context；如果不是，则创建新的context并link下一个eventloop线程(round robbin). 上面代码中，因为不是evenloop线程而为main线程，所以两次调用创建了两个conext分别关联两个不同的eventloop线程。
+1. 该问题源于一个实际的问题。不能默认vertx没有线程/同步问题。但是，可以默认，在eventloop线程中(即verticle，或者tcp server/tcp socket中）运行的任何程序都是线程安全的。
+2. 上面的代码中，我们看到两个方法在不同的另个eventloop中调用。原因就是两者分别属于不同的两个context. 在runOnContext（调用getOrCreateContext）的时候，vertx会检查当前线程是否为eventloop线程(这里不是，而是main线程)；如果是，则重用eventloop线程和相关的context；如果不是，则创建新的context并link下一个eventloop线程(round robin - Check the ContextImp::getEventLoop, it will find that the EventLoopGroup.next() is used to pick the event loop for current Context. Then check the VertxEventLoopGroup::next(), you will find a pos(as int) to record the next eventloop(worker thread) should be picked. If the pos reach the worker size, it will be reset to 0;). 上面代码中，因为不是eventloop线程而为main线程，所以两次调用创建了两个conext分别关联两个不同的eventloop线程。
 3. 如何改造上面代码使他们在同一个线程中使用呢？ 
 ```
 Vertx vertx = Vertx.vertx();
@@ -51,6 +51,10 @@ context.runOnContext((v)->{
 thread:Thread[vert.x-eventloop-thread-0,5,main]
 thread:Thread[vert.x-eventloop-thread-0,5,main]
 ```
+4. 请想一想，在verticle中，或者tcp server/socket, 或者http server回调中，注册的handler是否会出现上面的被不同的eventloop线程调用的情况呢？
+
+5. 如果一般在我们的代码中(可能)很少使用runOnContext，但是理解了它对于我们深入理解vertx线程模型非常有帮助
+
 
 # 扩展到schedule到程序的线程，以下代码将在哪个线程中执行呢
 ```
@@ -61,5 +65,9 @@ _vertx.setPeriodic(_snapshotRequestIntervalInSecond * 1000, id ->{
 	}
 });
 ```
+通过查看源代码,可以发现与之前runOnContext类似的情况，即里面调用vertx.getOrCreateContext()获取一个context。这个获取过程也就是上面描述的，通过判断当前线程是否为eventloop线程来决定，是否创建一个新的context(并link next eventloop thread)用于当前handler.
+
+由于并没有_vertx.setPeriodic(handler, context)方法，我们并不能指定使用哪个context。所以，请确认你的schedule代码将在哪个/哪些线程中使用。不过，一般来说，不会有问题，如果你只是在verticle中使用或者在tcp/httpserver回调中使用，因为他们都在eventloop线程中运行。
+
 
 
