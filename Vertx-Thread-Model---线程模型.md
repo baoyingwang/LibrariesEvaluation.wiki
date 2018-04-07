@@ -56,7 +56,7 @@ thread:Thread[vert.x-eventloop-thread-0,5,main]
 5. 如果一般在我们的代码中(可能)很少使用runOnContext，但是理解了它对于我们深入理解vertx线程模型非常有帮助
 
 
-# 扩展到schedule到程序的线程，以下代码将在哪个线程中执行呢
+# 扩展 ： schedule程序的线程，以下代码将在哪个线程中执行呢
 ```
 _vertx.setPeriodic(_snapshotRequestIntervalInSecond * 1000, id ->{
 	for(String symbol: _engine._symbols){
@@ -70,4 +70,29 @@ _vertx.setPeriodic(_snapshotRequestIntervalInSecond * 1000, id ->{
 由于并没有_vertx.setPeriodic(handler, context)方法，我们并不能指定使用哪个context。所以，请确认你的schedule代码将在哪个/哪些线程中使用。不过，一般来说，不会有问题，如果你只是在verticle中使用或者在tcp/httpserver回调中使用，因为他们都在eventloop线程中运行。
 
 
+# 扩展 - 在一个vertx中启动多个相同verticle实例时，多个verticle实例的线程关系是什么？
+即： https://vertx.io/docs/vertx-core/java/#_specifying_number_of_verticle_instances
 
+如文档中所述，这样做(启动多个instance）的目的是为了充分利用多cpu core的能力。所以，其必然是分别属于不同的eventloop线程（或者几个verticle对应一个eventloop线程，另外几个对应于另一个eventloop线程).
+这是怎么做到的呢？
+查看DeploymentManager::doDeploy代码，你可以看到部署verticle都将创建一个新的Context(与上面所提到的round robin关联eventloop线程是同一条代码调用链)
+```
+    for (Verticle verticle: verticles) {
+      WorkerExecutorImpl workerExec = poolName != null ? vertx.createSharedWorkerExecutor(poolName, options.getWorkerPoolSize()) : null;
+      WorkerPool pool = workerExec != null ? workerExec.getPool() : null;
+      ContextImpl context = options.isWorker() ? vertx.createWorkerContext(options.isMultiThreaded(), deploymentID, pool, conf, tccl) :
+        vertx.createEventLoopContext(deploymentID, pool, conf, tccl);
+      if (workerExec != null) {
+        context.addCloseHook(workerExec);
+      }
+      context.setDeployment(deployment);
+      deployment.addVerticle(new VerticleHolder(verticle, context));
+      context.runOnContext(v -> {
+        try {
+          verticle.init(vertx, context);
+          Future<Void> startFuture = Future.future();
+          verticle.start(startFuture);
+          startFuture.setHandler(ar -> {
+```
+
+注意： 上面代码中包含options.isWorker(), 但这里并没有用解释关于worker thread的使用。如果你打算使用work pool thread, 则线程模型需要单独考虑了，因为worker thread使用并不保证单线程保护关键变量的。还好，默认都是使用eventloop线程。
